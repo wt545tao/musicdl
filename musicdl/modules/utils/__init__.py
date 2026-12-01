@@ -10,6 +10,11 @@ from .modulebuilder import BaseModuleBuilder
 from .hosts import obtainhostname, hostmatchessuffix
 from .importutils import optionalimport, optionalimportfrom
 from .cookies import cookies2dict, cookies2string, cachecookies
+from .quality import (
+    LOSSLESS_EXTENSIONS, QUALITY_LEVEL_RANKS, QUALITY_LEVEL_LABELS, QUALITY_LEVEL_COLORS, QUALITY_FILTER_RANKS,
+    estimatebitratekbps, assessquality, qualityscore, normalizeidentity, songidentity, besttrack, groupbyidentity, pickbesttracks, filterbyquality, formatqualitylabel, stripprefix, stripsuffix,
+)
+from .cart import DownloadCart
 from .lyric import WhisperLRC, LyricSearchClient, extractdurationsecondsfromlrc, cleanlrc
 from .logger import LoggerHandle, colorize, printtable, printfullline, smarttrunctable, cursorpickintable
 from .misc import AudioLinkTester, IOUtils, legalizestring, resp2json, isvalidresp, safeextractfromdict, usedownloadheaderscookies, useparseheaderscookies, usesearchheaderscookies, searchdictbykey, dedupkeeporder, hashablesth, safefunctioncall

@@ -9,6 +9,7 @@ WeChat Official Account (微信公众号):
 from __future__ import annotations
 import re
 import os
+import sys
 import html
 import emoji
 import errno
@@ -158,6 +159,17 @@ class IOUtils():
     def replacefile(src: str, dest: str):
         try: os.replace(src, dest)
         except OSError as exc: (exc.errno == errno.EXDEV or (_ for _ in ()).throw(Exception)); (not os.path.exists(dest) or ((not os.path.isdir(dest) and (os.remove(dest) or True)) or (_ for _ in ()).throw(Exception))); shutil.move(src, dest)
+    '''opendir'''
+    @staticmethod
+    def opendir(path: str) -> bool:
+        '''open a directory in the OS file manager; return True on success'''
+        try:
+            if not path or not os.path.isdir(path): return False
+            if os.name == 'nt': os.startfile(path)  # noqa: S606
+            elif sys.platform == 'darwin': subprocess.run(['open', path], check=False)
+            else: subprocess.run(['xdg-open', path], check=False)
+            return True
+        except Exception: return False
 
 
 '''ClientProtocolObj'''

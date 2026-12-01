@@ -1,0 +1,47 @@
+TUNEFETCH — NOTICE AND ATTRIBUTION
+==================================
+
+Tunefetch is a derivative work ("fork") of the musicdl project:
+
+    musicdl
+    https://github.com/CharlesPikachu/musicdl
+    Copyright (c) 2018-2030 Zhenchao Jin
+    Licensed under the PolyForm Noncommercial License 1.0.0
+
+Tunefetch is redistributed under the SAME license — the PolyForm
+Noncommercial License 1.0.0 — and therefore inherits all of its
+restrictions:
+
+  1. NONCOMMERCIAL: You may NOT sell, rent, or charge for the software,
+     or use it to provide a paid service. You also may NOT publish it
+     if you charge for it or bundle it with paid software or services.
+  2. Personalization: You are allowed to make and use modified versions,
+     but you may NOT publicly distribute modified versions under the
+     "MusicDL" or "Tunefetch" name without keeping this attribution.
+  3. Patent and privacy provisions of the original license apply.
+
+WHAT TUNEFETCH CHANGES (derivative work summary)
+------------------------------------------------
+ - Rebranded entry point (`tunefetch` CLI) with attribution retained.
+ - Best-quality auto picking across music sources (`--quality best`).
+ - Quality column with fake-lossless detection in search result tables.
+ - Custom download locations (`-o/--output`, `music` system-library preset,
+   runtime `dir` command, "open folder" after download).
+ - Persistent batch download cart: add / remove / clear / bulk download
+   (`cart` command, `--to-cart`), playlist tracks go through the cart.
+
+REQUIRED ATTRIBUTION
+--------------------
+Any redistribution of Tunefetch or its modifications MUST retain:
+  - the original LICENSE (PolyForm Noncommercial 1.0.0),
+  - this NOTICE file,
+  - the copyright and authorship notices in the source files and the
+    `musicdl/__init__.py` attribution block.
+
+DISCLAIMER
+----------
+This software is intended for learning and research purposes only.
+Downloading copyrighted content may be illegal in your jurisdiction and
+may violate the terms of service of the respective platforms. You are
+solely responsible for your use of this software. The Tunefetch
+contributors do not host any media files and do not endorse piracy.

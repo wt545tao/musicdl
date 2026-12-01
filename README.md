@@ -1,3 +1,13 @@
+> **Tunefetch** — 本仓库是 [musicdl](https://github.com/CharlesPikachu/musicdl)（作者 Zhenchao Jin / Charles的皮卡丘）的二次开发分支（fork），命令行入口更名为 `tunefetch`。
+>
+> **在原版基础上的增强**：
+> 1. **自动解析最优音质** — 同一首歌跨源智能选优（`--quality best`），搜索表新增 Quality 列并内置假无损检测（`FAKE!` 标记）；
+> 2. **自定义下载位置** — `-o/--output` 指定目录，`music` 预设为系统「音乐」库，交互内 `dir <path>` 随时切换，下载后可一键打开所在文件夹；
+> 3. **购物车批量管理** — 搜索/歌单曲目先进下载队列（`cart` 命令管理、`--to-cart` 参数、JSON 持久化跨会话恢复），支持批量添加/删除/清空/批量下载；
+> 4. **版权合规** — 完整保留 PolyForm Noncommercial License 与原作署名（见 [NOTICE](NOTICE)），**仅限非商业用途**。
+>
+> 原始版权：Copyright (c) 2018-2030 Zhenchao Jin。本分支仅供学习研究，请勿用于商业用途；下载受版权保护的内容请遵守当地法律与平台服务条款。
+
 <div align="center">
   <img src="https://raw.githubusercontent.com/CharlesPikachu/musicdl/master/docs/logo.png" width="600" alt="musicdl logo" />
   <br />

@@ -2,11 +2,13 @@
 Function:
     Implementation of Setup
 Author:
-    Zhenchao Jin
+    Zhenchao Jin (original musicdl), tunefetch contributors (derivative work)
 WeChat Official Account (微信公众号):
     Charles的皮卡丘
 GitHub:
     https://github.com/CharlesPikachu/musicdl
+License:
+    PolyForm-Noncommercial-1.0.0 (inherited from musicdl, non-commercial use only)
 '''
 import musicdl
 from setuptools import setup, find_packages
@@ -38,7 +40,7 @@ setup(
     include_package_data=True,
     packages=find_packages(),
     package_data={"musicdl": ["modules/wvds/*.wvd",]},
-    entry_points={'console_scripts': ['musicdl = musicdl.musicdl:MusicClientCMD']},
+    entry_points={'console_scripts': ['tunefetch = musicdl.musicdl:MusicClientCMD', 'musicdl = musicdl.musicdl:MusicClientCMD']},
     install_requires=[lab.strip('\n') for lab in list(open('requirements.txt', 'r').readlines()) if lab.strip('\n')],
     zip_safe=True,
 )
