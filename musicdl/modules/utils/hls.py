@@ -30,6 +30,7 @@ from collections.abc import Iterable
 from .cmd import ExtractAudioFromVideoFFmpegCommand
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
 
 
 '''KeySpec'''
@@ -331,11 +332,11 @@ class HLSDownloader:
     '''aescbcdecrypt'''
     def aescbcdecrypt(self, ciphertext: bytes, key: bytes, iv: bytes) -> bytes:
         if len(ciphertext) % 16 != 0: raise ValueError(f"CBC ciphertext length is not a multiple of 16: {len(ciphertext)}")
-        decryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+        decryptor = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend()).decryptor()
         return decryptor.update(ciphertext) + decryptor.finalize()
     '''aesctrcrypt'''
     def aesctrcrypt(self, data: bytes, key: bytes, iv: bytes) -> bytes:
-        decryptor = Cipher(algorithms.AES(key), modes.CTR(iv)).decryptor()
+        decryptor = Cipher(algorithms.AES(key), modes.CTR(iv), backend=default_backend()).decryptor()
         return decryptor.update(data) + decryptor.finalize()
     '''mayberemovepkcs7padding'''
     def mayberemovepkcs7padding(self, plaintext: bytes) -> bytes:

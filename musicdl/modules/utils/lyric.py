@@ -19,7 +19,7 @@ from .importutils import optionalimportfrom
 
 
 '''cleanlrc'''
-cleanlrc = lambda text: "\n".join(line for raw in re.sub(r"\r\n?", "\n", str(text)).split("\n") if (line := raw.strip("\ufeff\u200b\u200c\u200d\u2060\u00a0 \t").strip()) and not re.fullmatch(r"\[(\d{2}:)?\d{2}:\d{2}(?:\.\d{1,3})?\]", line))
+cleanlrc = lambda text: "\n".join(line for raw in re.sub(r"\r\n?", "\n", "" if text is None else str(text)).split("\n") if (line := raw.strip("\ufeff\u200b\u200c\u200d\u2060\u00a0 \t").strip()) and not re.fullmatch(r"\[(\d{2}:)?\d{2}:\d{2}(?:\.\d{1,3})?\]", line))
 
 
 '''fractoseconds'''

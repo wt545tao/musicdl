@@ -12,7 +12,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
-from musicdl.modules import SongInfo, BaseMusicClient
+from musicdl.modules import SongInfo, SongInfoUtils, BaseMusicClient
 
 
 '''helpers'''
@@ -235,6 +235,109 @@ class TestAutosetProxies(unittest.TestCase):
         client = DummyMusicClient()
         try: self.assertEqual(client._autosetproxies(), {})
         finally: shutil.rmtree(client.work_dir, ignore_errors=True)
+
+
+'''TestGetPostAdvanced'''
+class TestGetPostAdvanced(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls): cls.client = DummyMusicClient(max_retries=2)
+    @classmethod
+    def tearDownClass(cls): shutil.rmtree(cls.client.work_dir, ignore_errors=True)
+    def test_get_returns_none_when_session_always_raises(self):
+        with patch.object(self.client, '_initsession'), patch.object(self.client, 'session') as mocked_session:
+            mocked_session.get.side_effect = ConnectionError('network unreachable')
+            self.assertIsNone(self.client.get('http://x'))
+        self.assertEqual(mocked_session.get.call_count, 2)
+    def test_get_explicit_proxies_forwarded_and_no_autoset(self):
+        proxies = {'http': 'http://proxy:1'}
+        with patch.object(self.client, '_initsession'), patch.object(self.client, 'session') as mocked_session, patch.object(self.client, '_autosetproxies') as mocked_auto:
+            mocked_session.get.return_value = MagicMock()
+            self.client.get('http://x', proxies=proxies)
+        self.assertEqual(mocked_session.get.call_args.kwargs['proxies'], proxies)
+        mocked_auto.assert_not_called()
+    def test_get_falls_back_to_autosetproxies(self):
+        with patch.object(self.client, '_initsession'), patch.object(self.client, 'session') as mocked_session, patch.object(self.client, '_autosetproxies', return_value={'https': 'http://auto:2'}):
+            mocked_session.get.return_value = MagicMock()
+            self.client.get('http://x')
+        self.assertEqual(mocked_session.get.call_args.kwargs['proxies'], {'https': 'http://auto:2'})
+    def test_get_injects_impersonate_only_when_enabled(self):
+        resp = MagicMock()
+        with patch.object(self.client, '_initsession'), patch.object(self.client, 'session') as mocked_session:
+            mocked_session.get.return_value = resp
+            self.client.get('http://x')
+        self.assertNotIn('impersonate', mocked_session.get.call_args.kwargs)
+        cc_client = DummyMusicClient(enable_search_curl_cffi=True)
+        try:
+            with patch.object(cc_client, '_initsession'), patch.object(cc_client, 'session') as cc_session:
+                cc_session.get.return_value = resp
+                cc_client.get('http://x')
+            self.assertIn(cc_session.get.call_args.kwargs['impersonate'], cc_client.cc_impersonates)
+        finally: shutil.rmtree(cc_client.work_dir, ignore_errors=True)
+    def test_get_explicit_cookies_preserved(self):
+        with patch.object(self.client, '_initsession'), patch.object(self.client, 'session') as mocked_session:
+            mocked_session.get.return_value = MagicMock()
+            self.client.get('http://x', cookies={'session': 'abc'})
+        self.assertEqual(mocked_session.get.call_args.kwargs['cookies'], {'session': 'abc'})
+    def test_get_maintain_session_skips_reinit(self):
+        client = DummyMusicClient(maintain_session=True)
+        try:
+            with patch.object(client, '_initsession') as mocked_init, patch.object(client, 'session') as mocked_session:
+                mocked_session.get.return_value = MagicMock()
+                client.get('http://x')
+            mocked_init.assert_not_called()
+        finally: shutil.rmtree(client.work_dir, ignore_errors=True)
+    def test_get_random_update_ua_updates_headers(self):
+        client = DummyMusicClient(random_update_ua=True, max_retries=1)
+        try:
+            with patch.object(client, '_initsession'), patch.object(client, 'session') as mocked_session:
+                mocked_session.get.return_value = MagicMock()
+                client.get('http://x')
+            mocked_session.headers.update.assert_called_once()
+        finally: shutil.rmtree(client.work_dir, ignore_errors=True)
+    def test_post_forwards_data_json_and_params(self):
+        with patch.object(self.client, '_initsession'), patch.object(self.client, 'session') as mocked_session:
+            mocked_session.post.return_value = MagicMock()
+            self.client.post('http://x', data={'a': 1}, json={'b': 2}, params={'c': 3})
+        kwargs = mocked_session.post.call_args.kwargs
+        self.assertEqual(kwargs['data'], {'a': 1})
+        self.assertEqual(kwargs['json'], {'b': 2})
+        self.assertEqual(kwargs['params'], {'c': 3})
+
+
+'''TestDownloadHTTPDetails'''
+class TestDownloadHTTPDetails(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls): cls.client = DummyMusicClient()
+    @classmethod
+    def tearDownClass(cls): shutil.rmtree(cls.client.work_dir, ignore_errors=True)
+    def test_default_download_headers_cookies_forwarded(self):
+        song = makesong('h1', work_dir=self.client.work_dir, default_download_headers={'X-Token': 't'}, default_download_cookies={'sid': '9'})
+        fake_resp = MagicMock()
+        fake_resp.headers = {'Content-Length': '2'}
+        fake_resp.iter_content = lambda chunk_size: iter([b'ok'])
+        with patch.object(self.client, 'get', return_value=fake_resp) as mocked_get:
+            out = self.client._download(song, downloaded_song_infos=[], progress=MagicMock(), auto_supplement_song=False)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(mocked_get.call_args.kwargs['headers'], {'X-Token': 't'})
+        self.assertEqual(mocked_get.call_args.kwargs['cookies'], {'sid': '9'})
+    def test_http_failure_returns_empty_list(self):
+        song = makesong('h2', work_dir=self.client.work_dir)
+        with patch.object(self.client, 'get', side_effect=Exception('always fails')):
+            out = self.client._download(song, downloaded_song_infos=[], progress=MagicMock(), auto_supplement_song=False)
+        self.assertEqual(out, [])
+    def test_auto_supplement_song_invokes_utils(self):
+        song = makesong('h3', work_dir=self.client.work_dir)
+        fake_resp = MagicMock()
+        fake_resp.headers = {'Content-Length': '2'}
+        fake_resp.iter_content = lambda chunk_size: iter([b'ok'])
+        with patch.object(self.client, 'get', return_value=fake_resp), patch.object(SongInfoUtils, 'supplsonginfothensavelyricsthenwritetags', return_value=song) as mocked_sup:
+            out = self.client._download(song, downloaded_song_infos=[], progress=MagicMock(), auto_supplement_song=True)
+        mocked_sup.assert_called_once()
+        self.assertEqual(out[0], song)
+    def test_download_all_invalid_returns_empty(self):
+        bad = SongInfo(source='DummyMusicClient', song_name='n', singers='s', ext='mp3', identifier='z')
+        out = self.client.download([bad], auto_supplement_song=False)
+        self.assertEqual(out, [])
 
 
 if __name__ == '__main__':

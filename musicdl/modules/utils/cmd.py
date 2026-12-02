@@ -303,7 +303,8 @@ class MP4BoxAddCommand(MP4BoxCommandFactory):
     '''build'''
     def build(self, input_path: str, output_path: str, itags: Optional[str] = None, quiet: bool = True, mods: Optional[ModType] = None) -> list[str]:
         builder = self.newbuilder(); quiet and builder.flag("-quiet")
-        builder.opt("-add", str(input_path)).opt("-itags", itags).flag("-keep-utc").flag("-new").positional(str(output_path))
+        builder.opt("-add", str(input_path)); itags is not None and builder.opt("-itags", itags)
+        builder.flag("-keep-utc").flag("-new").positional(str(output_path))
         self.applymods(builder, mods)
         return builder.tolist()
 
