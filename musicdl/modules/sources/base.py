@@ -180,6 +180,8 @@ class BaseMusicClient():
             song_info.work_dir, episodes = work_dir, song_info.episodes if isinstance(song_info.episodes, list) else []
             work_dir_to_song_info[song_info.work_dir].append(song_info.todict())
             for eps_info in episodes: eps_info.work_dir = sanitize_filepath(os.path.join(work_dir, f"{song_info.song_name} - {song_info.singers}")); IOUtils.touchdir(eps_info.work_dir)
+        # only keep valid songs in the returned list
+        song_infos = [song_info for song_info in song_infos if isinstance(song_info, SongInfo) and song_info.with_valid_download_url]
         # logging and save search results
         work_dir_for_logging = ', '.join(list(set([k for k, _ in work_dir_to_song_info.items()])))
         [self._savetopkl(items, os.path.join(w, "search_results.pkl")) for w, items in work_dir_to_song_info.items()]

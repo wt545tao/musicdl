@@ -34,6 +34,7 @@ from pathvalidate import sanitize_filepath, sanitize_filename
 from .cmd import FFprobeAudioCodecCommand, ExtractAudioFromVideoFFmpegCommand
 from typing import TYPE_CHECKING, Protocol, Callable, Any, Dict, List, Optional, Tuple
 curl_cffi = optionalimport('curl_cffi')
+if curl_cffi is not None: optionalimport('curl_cffi.requests')
 if TYPE_CHECKING: import curl_cffi as curl_cffi
 
 

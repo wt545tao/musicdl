@@ -245,10 +245,10 @@ class SongInfoUtils:
     '''atomicwritetext'''
     @staticmethod
     def atomicwritetext(path: Path, text: str) -> bool:
-        fd, temp_name = tempfile.mkstemp(prefix=path.stem + ".", suffix=path.suffix, dir=str(path.parent)); os.close(fd); temp_path = Path(temp_name)
-        try: temp_path.write_text(text, encoding="utf-8"); os.replace(temp_path, path); return True
+        temp_path = None
+        try: fd, temp_name = tempfile.mkstemp(prefix=path.stem + ".", suffix=path.suffix, dir=str(path.parent)); os.close(fd); temp_path = Path(temp_name); temp_path.write_text(text, encoding="utf-8"); os.replace(temp_path, path); return True
         except Exception: return False
-        finally: temp_path.unlink(missing_ok=True)
+        finally: (temp_path is not None) and temp_path.unlink(missing_ok=True)
     '''loadorcreateid3'''
     @staticmethod
     def loadorcreateid3(audio_path: Path) -> ID3:
@@ -288,7 +288,7 @@ class SongInfoUtils:
         return size
     '''mb2byte'''
     def mb2byte(size: str | float):
-        try: nbytes = 0 if size == 'NULL' else int(float(size.removesuffix('MB').strip()) * 1024 * 1024)
+        try: nbytes = 0 if size == 'NULL' else int(float(size[:-2].strip() if isinstance(size, str) and size.endswith('MB') else size) * 1024 * 1024)
         except Exception: nbytes = 0
         return nbytes
     '''naiveguessextfromaudiobytes'''
@@ -303,5 +303,6 @@ class SongInfoUtils:
     @staticmethod
     def naiveguessdurationfromaudiobytes(content: bytes):
         audio: FLAC = MutagenFile(BytesIO(content))
-        duration_in_secs = audio.info.length if audio and audio.info and hasattr(audio.info, 'length') else None
+        # note: FileType implements __len__ (tag count), so "audio and ..." is wrong for untagged files
+        duration_in_secs = audio.info.length if (audio is not None) and (audio.info is not None) and hasattr(audio.info, 'length') else None
         return duration_in_secs

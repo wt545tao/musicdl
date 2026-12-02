@@ -30,5 +30,8 @@ def cookies2string(cookies: str | dict = None):
 
 '''cachecookies'''
 def cachecookies(client_name: str = '', cache_cookie_path: str = '', client_cookies: dict = None):
-    cookies = pickle.load((fp := open(cache_cookie_path, 'rb'))) if os.path.exists(cache_cookie_path) else dict(); fp.close()
+    # note: the walrus inside the conditional expression never binds "fp" when the cache file is missing
+    cookies = dict()
+    if os.path.exists(cache_cookie_path):
+        with open(cache_cookie_path, 'rb') as fp: cookies = pickle.load(fp) or dict()
     with open(cache_cookie_path, 'wb') as fp: cookies[client_name] = client_cookies; pickle.dump(cookies, fp)

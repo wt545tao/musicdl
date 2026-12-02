@@ -16,6 +16,30 @@ from pathvalidate import sanitize_filepath
 from dataclasses import dataclass, field, fields
 
 
+'''_stripprefix'''
+def _stripprefix(text, prefix):
+    return text[len(prefix):] if isinstance(text, str) and text.startswith(prefix) else text
+
+
+'''_stripsuffix'''
+def _stripsuffix(text, suffix):
+    return text[:-len(suffix)] if isinstance(text, str) and suffix and text.endswith(suffix) else text
+
+
+'''_truncatefilenamebytes'''
+def _truncatefilenamebytes(name, max_bytes=240):
+    # note: sanitize_filepath truncates each path entry to 260 utf-8 bytes on windows, which
+    # silently cuts off the " - id.ext" tail (including the file extension) for long cjk names,
+    # so we pre-cut from the head of the composed name to keep the tail intact
+    encoded = name.encode('utf-8')
+    if len(encoded) <= max_bytes: return name
+    overflow, dropped = len(encoded) - max_bytes, 0
+    for idx, ch in enumerate(name):
+        dropped += len(ch.encode('utf-8'))
+        if dropped >= overflow: return name[idx + 1:]
+    return name
+
+
 '''SongInfo'''
 @dataclass
 class SongInfo:
@@ -65,8 +89,12 @@ class SongInfo:
     @property
     def save_path(self) -> str:
         if self._save_path is not None: return self.legalizepathlength(self._save_path)
-        sp, same_name_file_idx = os.path.join(self.work_dir, f"{self.song_name} - {self.identifier}.{self.ext.removeprefix('.')}"), 1
-        while os.path.exists(sp): sp = os.path.join(self.work_dir, f"{self.song_name} - {self.identifier} ({same_name_file_idx}).{self.ext.removeprefix('.')}"); same_name_file_idx += 1
+        ext, same_name_file_idx = _stripprefix(self.ext, '.'), 1
+        base_name = _truncatefilenamebytes(f"{self.song_name} - {self.identifier}.{ext}")
+        sp = os.path.join(self.work_dir, base_name)
+        while os.path.exists(sp):
+            stem = _stripsuffix(base_name, f".{ext}") if ext else _stripsuffix(base_name, ".")
+            sp = os.path.join(self.work_dir, f"{stem} ({same_name_file_idx}).{ext}"); same_name_file_idx += 1
         self._save_path = sanitize_filepath(sp)
         return self.legalizepathlength(self._save_path)
     # identifier
@@ -110,11 +138,11 @@ class SongInfo:
     '''largerthan'''
     def largerthan(self, song_info: SongInfo):
         # file_size_a
-        try: file_size_a = float(self.file_size.removesuffix('MB').strip())
+        try: file_size_a = float(_stripsuffix(self.file_size, 'MB').strip())
         except Exception: file_size_a = 0.0
         if not isinstance(file_size_a, (int, float)): file_size_a = 0.0
         # file_size_b
-        try: file_size_b = float(song_info.file_size.removesuffix('MB').strip())
+        try: file_size_b = float(_stripsuffix(song_info.file_size, 'MB').strip())
         except Exception: file_size_b = 0.0
         if not isinstance(file_size_b, (int, float)): file_size_b = 0.0
         # compare
