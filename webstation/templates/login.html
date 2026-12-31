@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site_name }} · 登录</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%232f9e8f'/%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+  <noscript><div class="js-error">当前浏览器未启用 JavaScript，请先启用后刷新本页。</div></noscript>
+  <div class="auth-card">
+    <div class="brand"><span class="brand-dot"></span>{{ site_name }}</div>
+    <p class="auth-tip">输入验证器应用中的 6 位动态码</p>
+    <form method="post" action="{{ url_for('login') }}">
+      <input class="code-input" name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+             placeholder="· · · · · ·" autofocus required>
+      {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+      <button class="btn btn-primary btn-block" type="submit">验 证</button>
+    </form>
+  </div>
+</body>
+</html>

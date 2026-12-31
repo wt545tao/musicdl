@@ -1,0 +1,41 @@
+{% extends 'classic_base.html' %}
+{% block content %}
+<div class="view-head">
+  <div class="view-title">下载队列</div>
+  <div class="view-actions">
+    <form class="inline-form" method="post" action="{{ url_for('classiccartdownload') }}"><button class="btn btn-primary" type="submit">下载全部</button></form>
+    <form class="inline-form" method="post" action="{{ url_for('classiccartclear') }}"><button class="btn btn-ghost" type="submit">清空队列</button></form>
+  </div>
+</div>
+{% if dljob %}
+<div class="dl-progress">
+  {{ '下载完成' if dljob.status == 'done' else '下载中' }} {{ dljob.processed }}/{{ dljob.total }}（成功 {{ dljob.files|length }} 个）
+  <div class="bar"><div style="width: {{ (100 * dljob.processed / dljob.total) | round | int if dljob.total else 0 }}%"></div></div>
+  {% if dljob.files %}<div class="files">{{ dljob.files | map(attribute='name') | join('、') }}</div>{% endif %}
+  {% if dljob.errors %}<div class="errs">{{ dljob.errors | join('；') }}</div>{% endif %}
+</div>
+{% if dljob.status != 'done' %}<meta http-equiv="refresh" content="2">{% endif %}
+{% endif %}
+{% if cart['items'] %}
+<div class="list">
+  {% for item in cart['items'] %}
+  <div class="row">
+    <div class="row-main">
+      <div class="row-title">{{ item.song_name }}</div>
+      <div class="row-sub">{{ item.singers }}</div>
+    </div>
+    <div class="row-side">
+      <span class="q {{ 'fake' if item.fake else '' }}">{{ 'FAKE!' if item.fake else item.quality }}</span>
+      <span class="tag source">{{ item.source_label }}</span>
+      <form class="inline-form" method="post" action="{{ url_for('classiccartremove') }}">
+        <input type="hidden" name="idx" value="{{ item.idx }}">
+        <button class="btn btn-ghost btn-mini" type="submit">移除</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">队列为空，去搜索页添加喜欢的歌吧</div>
+{% endif %}
+{% endblock %}

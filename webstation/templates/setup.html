@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site_name }} · 初始化</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%232f9e8f'/%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+  <div class="auth-card auth-card-wide">
+    <div class="brand"><span class="brand-dot"></span>{{ site_name }}</div>
+    <p class="auth-tip">首次访问，请先把本站添加到验证器应用</p>
+    <div class="setup-step">
+      <div class="step-title">1 · 添加账户</div>
+      {% if qr %}
+      <div class="qr-wrap"><img alt="验证器二维码" src="{{ qr }}"></div>
+      <p class="mini-tip">用 Google Authenticator、Microsoft Authenticator 等扫码</p>
+      {% else %}
+      <p class="mini-tip">未安装二维码库，请手动添加账户</p>
+      {% endif %}
+      <div class="secret-box">
+        <div class="secret-label">账户名</div>
+        <div class="secret-value">{{ account }}</div>
+        <div class="secret-label">密钥（手动输入时使用）</div>
+        <div class="secret-value mono">{{ spaced_secret }}</div>
+        <div class="secret-label">类型</div>
+        <div class="secret-value">基于时间（TOTP）· 30 秒 · 6 位</div>
+      </div>
+    </div>
+    <div class="setup-step">
+      <div class="step-title">2 · 输入当前动态码确认</div>
+      <form method="post" action="{{ url_for('setup') }}">
+        <input class="code-input" name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+               placeholder="· · · · · ·" autofocus required>
+        {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+        <button class="btn btn-primary btn-block" type="submit">激活并进入</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

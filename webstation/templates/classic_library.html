@@ -1,0 +1,24 @@
+{% extends 'classic_base.html' %}
+{% block content %}
+<div class="view-head">
+  <div class="view-title">音乐库</div>
+</div>
+{% if files %}
+<div class="list">
+  {% for f in files %}
+  <div class="row">
+    <div class="row-main">
+      <div class="row-title">{{ f.name }}</div>
+      <div class="row-sub">{{ f.size_mb }}MB</div>
+    </div>
+    <div class="row-side">
+      <a class="btn btn-primary btn-mini" href="{{ url_for('file', rel=f.rel) }}">▶ 播放</a>
+      <a class="btn btn-ghost btn-mini" href="{{ url_for('file', rel=f.rel, dl=1) }}">下载</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">还没有下载过音乐</div>
+{% endif %}
+{% endblock %}

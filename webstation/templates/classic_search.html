@@ -1,0 +1,59 @@
+{% extends 'classic_base.html' %}
+{% block content %}
+{% if error %}<div class="js-error">{{ error }}</div>{% endif %}
+<form class="classic-form" method="post" action="{{ url_for('classicsearch') }}">
+  <div class="searchbar">
+    <input type="text" name="keyword" placeholder="搜索歌曲、歌手…" value="{{ job.keyword if job else '' }}" autocomplete="off">
+    <button class="btn btn-primary" type="submit">搜索</button>
+  </div>
+  <div class="chips">
+    {% for s in sources %}
+    <label class="chip on"><input type="checkbox" name="sources" value="{{ s.id }}" checked><span>{{ s.label }}</span></label>
+    {% endfor %}
+  </div>
+</form>
+{% if job %}
+<div class="source-status">
+  {% for s in job.sources %}
+  <span class="src-pill {{ 'done' if s.done else '' }}" {% if s.error %}title="{{ s.error }}"{% endif %}>{{ s.label }}{{ ' ✓' if s.done else ' …' }}{% if s.error %} 失败{% endif %}</span>
+  {% endfor %}
+</div>
+{% if job.status != 'done' %}
+<p class="empty">正在搜索，页面每 2 秒自动刷新…</p>
+<meta http-equiv="refresh" content="2">
+{% endif %}
+{% if job.items %}
+<div class="toolbar">
+  <span class="meta">共 {{ job['items']|length }} 首 · 入队时自动选最优音质</span>
+  <div class="toolbar-actions">
+    <form class="inline-form" method="post" action="{{ url_for('classiccartadd') }}">
+      <input type="hidden" name="job_id" value="{{ job.id }}"><input type="hidden" name="all" value="1">
+      <button class="btn btn-primary btn-mini" type="submit">全部入队</button>
+    </form>
+  </div>
+</div>
+<div class="list">
+  {% for it in job['items'] %}
+  <div class="row">
+    <div class="row-main">
+      <div class="row-title">{{ it.song_name }}</div>
+      <div class="row-sub">{{ it.singers }}{% if it.album %} · {{ it.album }}{% endif %}</div>
+    </div>
+    <div class="row-side">
+      <span class="q {{ 'fake' if it.fake else it.level }}">{{ 'FAKE!' if it.fake else it.quality }}</span>
+      {% if it.is_best %}<span class="q best">最优</span>{% endif %}
+      <span class="tag source">{{ it.source_label }}</span>
+      {% if it.file_size or it.duration %}<span class="meta">{{ it.file_size }} · {{ it.duration }}</span>{% endif %}
+      <form class="inline-form" method="post" action="{{ url_for('classiccartadd') }}">
+        <input type="hidden" name="job_id" value="{{ job.id }}"><input type="hidden" name="key" value="{{ it.key }}">
+        <button class="btn btn-primary btn-mini" type="submit">+ 队列</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% elif job.status == 'done' %}
+<div class="empty">没有找到可用曲目</div>
+{% endif %}
+{% endif %}
+{% endblock %}
