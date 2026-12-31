@@ -10,7 +10,7 @@
 {% if dljob %}
 <div class="dl-progress">
   {{ '下载完成' if dljob.status == 'done' else '下载中' }} {{ dljob.processed }}/{{ dljob.total }}（成功 {{ dljob.files|length }} 个）
-  <div class="bar"><div style="width: {{ (100 * dljob.processed / dljob.total) | round | int if dljob.total else 0 }}%"></div></div>
+  <progress class="dl-bar" value="{{ dljob.processed }}" max="{{ dljob.total or 1 }}"></progress>
   {% if dljob.files %}<div class="files">{{ dljob.files | map(attribute='name') | join('、') }}</div>{% endif %}
   {% if dljob.errors %}<div class="errs">{{ dljob.errors | join('；') }}</div>{% endif %}
 </div>

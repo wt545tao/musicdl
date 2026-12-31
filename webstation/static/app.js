@@ -118,7 +118,12 @@
   }
   function search() {
     var keyword = $('q').value.trim();
-    if (!keyword) { $('q').focus(); return; }
+    if (!keyword) {
+      $('search-empty').textContent = '请先输入搜索关键词';
+      $('search-empty').hidden = false;
+      $('q').focus();
+      return;
+    }
     startJob('/api/search', { keyword: keyword, sources: selectedSources() });
   }
   function parsePlaylist() {

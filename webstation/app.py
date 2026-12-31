@@ -34,6 +34,17 @@ from musicdl.modules import (
 import totp as totp_mod
 
 
+'''mimetypes hardening'''
+# some Windows machines map .js to text/plain in the registry, which Python's
+# mimetypes module picks up; the script is then served with a non-executable
+# Content-Type and, combined with X-Content-Type-Options: nosniff, browsers
+# silently refuse to execute it (no console error beyond a MIME warning).
+# registering the correct types up front makes static serving deterministic.
+import mimetypes
+mimetypes.add_type('text/javascript', '.js')
+mimetypes.add_type('text/css', '.css')
+
+
 '''settings'''
 AUDIO_EXTS = {'mp3', 'flac', 'wav', 'm4a', 'aac', 'ogg', 'ape', 'alac', 'wv', 'opus'}
 QUALITY_POLICIES = ['best', 'lossless', 'high320']  # policies that filter search results
@@ -494,12 +505,6 @@ def create_app(station=None):
     def index():
         return render_template('index.html', site_name=station.cfg['site_name'],
                                sources=[{'id': s, 'label': Station.sourcelabel(s)} for s in station.cfg['sources']])
-
-    '''apiconfig'''
-    @app.route('/api/config')
-    @loginrequiredapi
-    def apiconfig():
-        return jsonify({'site_name': station.cfg['site_name'], 'policies': QUALITY_POLICIES})
 
     '''apisearch'''
     @app.route('/api/search', methods=['POST'])

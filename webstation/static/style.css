@@ -157,6 +157,7 @@ body {
   padding: 14px 18px; margin-bottom: 16px; font-size: 13px;
 }
 .dl-progress .bar { height: 6px; background: var(--bg); border-radius: 3px; margin: 10px 0; overflow: hidden; }
+.dl-bar { width: 100%; height: 8px; margin: 10px 0 4px; accent-color: var(--accent); }
 .dl-progress .bar > div { height: 100%; background: var(--accent); border-radius: 3px; width: 0; transition: width 0.4s; }
 .dl-progress .files { color: var(--muted); font-size: 12px; margin-top: 8px; }
 .dl-progress .errs { color: var(--danger); font-size: 12px; margin-top: 6px; }

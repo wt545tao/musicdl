@@ -273,6 +273,17 @@ class TestStationFlow(unittest.TestCase):
         resp = self.client.post('/classic/search', data={'keyword': '', 'sources': []})
         self.assertEqual(resp.status_code, 200)
         self.assertIn('请输入搜索关键词', resp.data.decode('utf-8'))
+    def test_static_assets_executable_mime(self):
+        '''regression: a registry-corrupted .js mapping once made Flask serve app.js as
+        text/plain, and with X-Content-Type-Options: nosniff the browser silently
+        refused to execute it, so the whole page had no event handlers at all'''
+        self.activate()
+        resp = self.client.get('/static/app.js?v=4')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('javascript', resp.headers['Content-Type'],
+                      'app.js must be served as javascript, got %s' % resp.headers['Content-Type'])
+        resp = self.client.get('/static/style.css?v=4')
+        self.assertIn('text/css', resp.headers['Content-Type'])
     def test_search_cart_download_library(self):
         self.activate()
         # search
